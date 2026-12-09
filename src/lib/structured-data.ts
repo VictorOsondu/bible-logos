@@ -1,7 +1,7 @@
 // schema.org descriptions of pages (JSON-LD), so search engines and AI assistants can tell what
 // each page is: a Bible chapter, a lexicon entry, a study article.
 import type { BookInfo } from './bible-books';
-import { SITE_NAME, absoluteUrl } from './site';
+import { SITE_NAME, absoluteUrl, chapterPath, versePath } from './site';
 import type { LibraryBook } from './text-library';
 import { getTranslation } from './translations';
 
@@ -54,6 +54,23 @@ export function chapterData({ book, label, edition, path, text }: { book: BookIn
       copyrightNotice: translation?.licence,
     },
     isAccessibleForFree: true,
+  };
+}
+
+export function verseData({ book, chapter, verse, text }: { book: BookInfo; chapter: number; verse: number; text: string }): Thing {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Quotation',
+    text,
+    url: absoluteUrl(versePath(book, chapter, verse)),
+    inLanguage: 'en',
+    isAccessibleForFree: true,
+    isPartOf: {
+      '@type': 'Chapter',
+      name: `${book.name} ${chapter}`,
+      url: absoluteUrl(chapterPath(book, chapter)),
+      isPartOf: { '@type': 'Book', name: `The Holy Bible — ${book.name}`, bookEdition: 'King James Version', copyrightNotice: getTranslation('KJV')?.licence },
+    },
   };
 }
 

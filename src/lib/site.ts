@@ -25,6 +25,9 @@ export function chapterPath(book: BookInfo | LibraryBook, chapter: number, editi
   return edition === defaultEdition(book) ? path : `${path}?translations=${encodeURIComponent(edition)}`;
 }
 
+/** A Bible verse's own study page. */
+export const versePath = (book: { name: string }, chapter: number, verse: number) => `/reader/${slugOf(book)}/${chapter}/${verse}`;
+
 /** Page metadata with its canonical address and matching social cards (Next replaces, not merges, openGraph). */
 // Pages with their own opengraph-image pass `image: false` so that file supplies the image.
 export function pageMetadata({ title, description, path, type = 'website', image = true }: { title: string; description: string; path: string; type?: 'website' | 'article'; image?: boolean }): Metadata {

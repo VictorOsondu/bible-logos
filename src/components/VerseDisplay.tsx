@@ -2,8 +2,9 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { Bookmark, Columns2, Dna, GraduationCap, Link as LinkIcon, X } from 'lucide-react';
+import { Bookmark, Columns2, Dna, GraduationCap, Languages, Link as LinkIcon, X } from 'lucide-react';
 import { getBookById } from '@/lib/bible-books';
+import { getTranslation } from '@/lib/translations';
 import { isBookmarked, toggleBookmark, useBookmarks } from '@/lib/reading';
 import CrossRefPanel from './CrossRefPanel';
 import StrongsPanel from './StrongsPanel';
@@ -197,6 +198,11 @@ export default function VerseDisplay({ verses, translations, tokens: taggedToken
                       <p.icon size={13} /> {p.label}
                     </button>
                   ))}
+                  {book <= 66 && !getTranslation(translations[0])?.nativeReferences && (
+                    <Link href={`/reader/${bookName.toLowerCase().replace(/ /g, '-')}/${chapter}/${verseNum}`} className={chip}>
+                      <Languages size={13} /> Word by word
+                    </Link>
+                  )}
                   <Link href={`/compare?book=${book}&chapter=${chapter}&verse=${verseNum}`} className={chip}>
                     <Columns2 size={13} /> Compare
                   </Link>

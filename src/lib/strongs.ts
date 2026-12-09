@@ -135,6 +135,17 @@ export function getKjvRenderings(db: Database.Database, id: string, limit = 15) 
     .slice(0, limit);
 }
 
+/**
+ * The meaning to lead with. A few lexicon entries keep their primary sense at the end of the derivation
+ * ("of uncertain affinity; a deity, especially … the supreme Divinity;") and their definition starts
+ * with a secondary one ("figuratively, a magistrate"); for those the primary sense comes first.
+ */
+export function leadingSense(definition: string, derivation: string | null): string {
+  if (!/^(figuratively|by implication|by extension)\b/i.test(definition) || !derivation) return definition;
+  const senses = derivation.split(';').map(s => s.trim()).filter(Boolean).slice(1);
+  return senses.length ? `${senses.join('; ')}; ${definition}` : definition;
+}
+
 export const tokensToText = (tokens: VerseToken[]) =>
   tokens.map(t => (typeof t === 'string' ? t : t.t)).join('');
 

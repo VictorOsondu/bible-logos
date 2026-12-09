@@ -66,6 +66,9 @@ describe('sitemaps', () => {
     expect(bible[0].url).toBe('https://example.org/reader/genesis/1');
     expect(sitemap.SITEMAPS.hebrew()[0].url).toBe('https://example.org/word/H1');
     expect(sitemap.SITEMAPS.greek().length).toBeGreaterThan(5000);
+    const nt = sitemap.SITEMAPS['verses-nt']();
+    expect(nt[0].url).toBe('https://example.org/reader/matthew/1/1');
+    expect(nt.length + sitemap.SITEMAPS['verses-ot']().length).toBe(31102);
   });
 });
 

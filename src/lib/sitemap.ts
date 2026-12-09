@@ -4,7 +4,7 @@ import { BIBLE_BOOKS } from './bible-books';
 import { getDb } from './db';
 import { editionChapters } from './edition-data';
 import { NAV_SECTIONS } from './navigation';
-import { absoluteUrl, chapterPath, defaultEdition } from './site';
+import { absoluteUrl, chapterPath, defaultEdition, versePath } from './site';
 import { LIBRARY_BOOKS } from './text-library';
 import { THEME_STUDIES, hasStudyContent } from './theme-studies';
 
@@ -29,12 +29,22 @@ const words = (language: 'H' | 'G'): Entries =>
   (getDb().prepare('SELECT id FROM strongs WHERE id LIKE ? ORDER BY CAST(SUBSTR(id, 2) AS INTEGER)').all(`${language}%`) as { id: string }[])
     .map(({ id }) => ({ url: absoluteUrl(`/word/${id}`), priority: 0.5 }));
 
+// Each verse's word-by-word page, for one Testament (the KJV numbers 23,145 Old Testament verses)
+const verses = (testament: 'OT' | 'NT'): Entries => {
+  const books = new Map(BIBLE_BOOKS.filter(b => b.testament === testament).map(b => [b.id, b]));
+  return (getDb().prepare("SELECT book, chapter, verse FROM verses WHERE translation = 'KJV' AND book BETWEEN ? AND ? ORDER BY book, chapter, verse")
+    .all(Math.min(...books.keys()), Math.max(...books.keys())) as { book: number; chapter: number; verse: number }[])
+    .map(v => ({ url: absoluteUrl(versePath(books.get(v.book)!, v.chapter, v.verse)), priority: 0.4 }));
+};
+
 export const SITEMAPS = {
   pages,
   bible: () => chapters(BIBLE_BOOKS),
   library: () => chapters(LIBRARY_BOOKS),
   hebrew: () => words('H'),
   greek: () => words('G'),
+  'verses-nt': () => verses('NT'),
+  'verses-ot': () => verses('OT'),
 } satisfies Record<string, () => Entries>;
 
 export type SitemapId = keyof typeof SITEMAPS;
