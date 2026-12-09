@@ -13,6 +13,11 @@ import JsonLd from '@/components/JsonLd';
 
 interface Props { params: Promise<{ book: string; chapter: string; verse: string }> }
 
+// The texts never change while the site runs: each verse page is rendered on its first visit, then served from cache.
+export function generateStaticParams() {
+  return [];
+}
+
 /** A Bible verse reference from the URL, or nothing for library works and malformed numbers. */
 async function resolve(props: Props) {
   const { book, chapter, verse } = await props.params;
