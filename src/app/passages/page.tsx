@@ -1,6 +1,14 @@
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 import Link from 'next/link';
 import { getDb, isDatabaseAvailable } from '@/lib/db';
 import { getBookByName } from '@/lib/bible-books';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Key Bible Passages, Songs & Prayers',
+  description: "Well-known Bible passages, songs and prayers, from Psalm 23 and the Lord's Prayer to 1 Corinthians 13, each with every word linked to its Hebrew or Greek original.",
+  path: '/passages',
+});
 
 interface Passage {
   title: string;

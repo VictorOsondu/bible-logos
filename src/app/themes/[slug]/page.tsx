@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata, snippet } from '@/lib/site';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getSubThemes, getThemeStudy, passageHref, THEME_STUDIES } from '@/lib/theme-studies';
@@ -12,7 +13,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const study = getThemeStudy((await params).slug);
-  return { title: study ? `${study.title} — Themes` : 'Study not found' };
+  if (!study) return { title: 'Study not found' };
+  return pageMetadata({ title: `${study.title} — Bible Theme Study`, description: snippet(study.overview), path: `/themes/${study.slug}`, type: 'article', image: false });
 }
 
 export default async function ThemeStudyPage({ params }: { params: Promise<{ slug: string }> }) {

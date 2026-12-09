@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { scriptLang } from '@/lib/lang';
 import type { Metadata } from 'next';
 import { NOINDEX, pageMetadata } from '@/lib/site';
 import { getDb, isDatabaseAvailable } from '@/lib/db';
@@ -122,7 +123,7 @@ export default async function ConcordancePage(props: Props) {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-xs font-mono text-gold-500">{entry.id}</span>
-                      <span className="text-lg font-serif text-parchment-100">{entry.original}</span>
+                      <span className="text-lg font-serif text-parchment-100" {...scriptLang(entry.original)}>{entry.original}</span>
                     </div>
                     <p className="text-sm text-parchment-300 italic">{entry.transliteration}</p>
                     <p className="text-xs text-parchment-400 mt-1 line-clamp-2">{entry.definition}</p>

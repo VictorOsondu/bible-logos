@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 import Link from 'next/link';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Messianic Prophecies & Their Fulfilment',
+  description: 'Old Testament prophecies and their New Testament fulfilments, tracing the prophetic thread through Scripture with the verses side by side.',
+  path: '/prophecies',
+});
 
 interface Prophecy {
   title: string;

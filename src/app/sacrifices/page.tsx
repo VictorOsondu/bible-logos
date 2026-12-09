@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 import Link from 'next/link';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Levitical Sacrifices — The Five Offerings',
+  description: 'The five offerings of the Mosaic law — burnt, grain, peace, sin and guilt offerings — their purpose, practice and fulfilment in Christ.',
+  path: '/sacrifices',
+});
 
 interface SacrificeType {
   name: string;
@@ -99,7 +107,7 @@ export default function SacrificesPage() {
             <div key={s.name} className="bg-parchment-900/70 rounded-2xl p-5 hover:bg-parchment-900 transition-all">
               <div className="flex flex-wrap items-center gap-3 mb-3">
                 <h2 className="text-xl font-semibold text-gold-400 font-serif">{s.name}</h2>
-                <span className="text-lg text-parchment-400 font-serif" dir="rtl">{s.hebrew}</span>
+                <span className="text-lg text-parchment-400 font-serif" lang="he" dir="rtl">{s.hebrew}</span>
                 <span className="text-sm text-parchment-500 italic">({s.transliteration})</span>
                 <Link href={`/word/${s.strongs}`}
                   className="text-xs px-2 py-0.5 rounded-sm bg-gold-600/20 text-gold-400 hover:bg-gold-600/30 transition-colors font-mono">

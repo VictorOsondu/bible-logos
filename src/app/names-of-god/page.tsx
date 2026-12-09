@@ -1,4 +1,13 @@
+import type { Metadata } from 'next';
+import { scriptLang } from '@/lib/lang';
+import { pageMetadata } from '@/lib/site';
 import Link from 'next/link';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Names of God in the Bible — Hebrew & Greek Meanings',
+  description: 'The names and titles of God in Scripture, such as YHWH, Elohim, El Shaddai and Adonai, with the Hebrew or Greek, their meaning and key verses.',
+  path: '/names-of-god',
+});
 
 interface NameEntry {
   name: string;
@@ -177,7 +186,7 @@ export default function NamesOfGodPage() {
                       <p className="text-gold-400 text-sm font-semibold">{n.meaning}</p>
                     </div>
                     <div className="text-right">
-                      <span className="text-2xl font-serif text-gold-500/70">{n.original}</span>
+                      <span className="text-2xl font-serif text-gold-500/70" {...scriptLang(n.original)}>{n.original}</span>
                       <p className="text-xs text-parchment-500 italic">{n.transliteration}</p>
                     </div>
                   </div>

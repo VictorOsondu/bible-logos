@@ -1,3 +1,12 @@
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Hebrew & Greek Alphabets of the Bible',
+  description: 'Every Hebrew and Greek letter of the Bible with its name, pronunciation, numerical value and significance, with audio pronunciation.',
+  path: '/alphabet',
+});
+
 const HEBREW_LETTERS = [
   { letter: 'א', name: 'Aleph', translit: 'ʾ', value: 1, meaning: 'Ox, leader' },
   { letter: 'ב', name: 'Bet', translit: 'b/v', value: 2, meaning: 'House, family' },

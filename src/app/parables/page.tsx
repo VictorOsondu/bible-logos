@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 import Link from 'next/link';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Parables of Jesus — Complete List with References',
+  description: 'Every parable of Jesus across the four Gospels, with its references in Matthew, Mark and Luke, its meaning and synoptic parallels.',
+  path: '/parables',
+});
 
 interface Parable {
   name: string;

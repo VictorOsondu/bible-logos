@@ -26,15 +26,23 @@ export function chapterPath(book: BookInfo | LibraryBook, chapter: number, editi
 }
 
 /** Page metadata with its canonical address and matching social cards (Next replaces, not merges, openGraph). */
-export function pageMetadata({ title, description, path, type = 'website' }: { title: string; description: string; path: string; type?: 'website' | 'article' }): Metadata {
+// Pages with their own opengraph-image pass `image: false` so that file supplies the image.
+export function pageMetadata({ title, description, path, type = 'website', image = true }: { title: string; description: string; path: string; type?: 'website' | 'article'; image?: boolean }): Metadata {
   return {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { title, description, url: path, siteName: SITE_NAME, locale: 'en_GB', type },
+    openGraph: { title, description, url: path, siteName: SITE_NAME, locale: 'en_GB', type, ...(image ? { images: ['/opengraph-image'] } : {}) },
     twitter: { card: 'summary_large_image', title, description },
   };
 }
 
 /** For personal and query-driven pages: links are still followed. */
 export const NOINDEX: Metadata['robots'] = { index: false, follow: true };
+
+/** Shortens text for a meta description, at a word boundary. */
+export function snippet(text: string, max = 158) {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  return `${clean.slice(0, clean.lastIndexOf(' ', max - 1)).replace(/[\s,;:.]+$/, '')}…`;
+}

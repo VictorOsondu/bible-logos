@@ -60,8 +60,8 @@ export default function Persons() {
                   </div>
                 </div>
                 <div className="text-right">
-                  {p.hebrew && <span className="text-xl font-serif text-gold-500/70 block">{p.hebrew}</span>}
-                  {p.greek && <span className="text-lg font-serif text-gold-500/70 block">{p.greek}</span>}
+                  {p.hebrew && <span className="text-xl font-serif text-gold-500/70 block" lang="he" dir="rtl">{p.hebrew}</span>}
+                  {p.greek && <span className="text-lg font-serif text-gold-500/70 block" lang="grc">{p.greek}</span>}
                   <p className="text-xs text-parchment-500 italic">&ldquo;{p.meaning}&rdquo;</p>
                 </div>
               </div>

@@ -1,6 +1,14 @@
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 import Link from 'next/link';
 import { getDb } from '@/lib/db';
 import { getBookById } from '@/lib/bible-books';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Verse of the Day',
+  description: "Today's Bible verse in every available translation, with each KJV word linked to its Hebrew or Greek original.",
+  path: '/verse-of-the-day',
+});
 
 // The verse of the day changes daily; rebuild the page at most once an hour.
 export const revalidate = 3600;

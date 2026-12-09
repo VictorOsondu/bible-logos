@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 import Link from 'next/link';
 import { editionChapters } from '@/lib/edition-data';
 import { COLLECTIONS, LIBRARY_BOOKS, slugOf } from '@/lib/text-library';
@@ -5,7 +7,11 @@ import { getDb } from '@/lib/db';
 import { getTranslation } from '@/lib/translations';
 import CollectionToggle from '@/components/CollectionToggle';
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Explore writings' };
+export const metadata: Metadata = pageMetadata({
+  title: 'Deuterocanonical & Early Christian Writings',
+  description: 'Read the Deuterocanonical books, Second Temple Jewish writings such as 1 Enoch, and early Christian writings such as the Didache in openly licensed editions.',
+  path: '/library',
+});
 export default function LibraryPage() {
   const available = getDb().prepare('SELECT DISTINCT book, translation FROM verses WHERE book > 66').all() as { book: number; translation: string }[];
   return <main className="flex-1 px-4 py-8 lg:px-8 max-w-5xl space-y-8">

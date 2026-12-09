@@ -1,9 +1,12 @@
 import Link from 'next/link';
+import { scriptLang } from '@/lib/lang';
 import { notFound } from 'next/navigation';
 import { getDb } from '@/lib/db';
 import { getBookById } from '@/lib/bible-books';
 import WordRelationships from '@/components/WordRelationships';
 import { getKjvRenderings, getOccurrences } from '@/lib/strongs';
+import type { Metadata } from 'next';
+import { pageMetadata, snippet } from '@/lib/site';
 
 interface StrongsEntry {
   id: string;
@@ -21,6 +24,22 @@ const PAGE_SIZE = 100;
 interface Props {
   params: Promise<{ strongs: string }>;
   searchParams: Promise<{ page?: string }>;
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { strongs } = await props.params;
+  const { page } = await props.searchParams;
+  const entry = getDb().prepare('SELECT * FROM strongs WHERE id = ?').get(strongs) as StrongsEntry | undefined;
+  if (!entry) return { title: 'Word not found' };
+  const language = entry.language === 'hebrew' ? 'Hebrew' : 'Greek';
+  const n = Math.max(parseInt(page || '1') || 1, 1);
+  return pageMetadata({
+    title: `${entry.id} ${entry.original} (${entry.transliteration}) — ${language} Meaning${n > 1 ? `, page ${n}` : ''}`,
+    description: snippet(`${entry.transliteration} (${entry.original}), Strong's ${entry.id}: ${entry.definition}${entry.kjv_usage ? `. KJV: ${entry.kjv_usage}` : ''}`),
+    // Later pages of occurrences are their own canonical, as each lists different verses
+    path: n > 1 ? `/word/${entry.id}?page=${n}` : `/word/${entry.id}`,
+    image: false,
+  });
 }
 
 export default async function WordPage(props: Props) {
@@ -57,7 +76,7 @@ export default async function WordPage(props: Props) {
 
         {/* Main Entry */}
         <div className="bg-parchment-900/70 rounded-2xl p-8 mb-8 text-center">
-          <div className="text-6xl mb-4 font-serif">{entry.original}</div>
+          <div className="text-6xl mb-4 font-serif" {...scriptLang(entry.original)}>{entry.original}</div>
           <h1 className="text-2xl font-bold text-gold-400 mb-1">{entry.transliteration}</h1>
           {entry.pronunciation && <p className="text-sm text-parchment-400 italic mb-1">{entry.pronunciation}</p>}
           <p className="text-sm text-parchment-500 mb-4">

@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 import Link from 'next/link';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Biblical Genealogies — Adam to Christ',
+  description: 'The family lines of Scripture from Adam to Jesus Christ, tracing the messianic line through the patriarchs, Judah and David, with verse references.',
+  path: '/genealogy',
+});
 
 interface Person {
   name: string;

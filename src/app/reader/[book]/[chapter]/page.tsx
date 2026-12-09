@@ -16,7 +16,7 @@ import { byTranslationOrder, getTranslation } from '@/lib/translations';
 import ReadingTracker from '@/components/ReadingTracker';
 
 import type { Metadata } from 'next';
-import { chapterPath, defaultEdition, pageMetadata } from '@/lib/site';
+import { chapterPath, defaultEdition, pageMetadata, snippet } from '@/lib/site';
 
 interface Verse {
   book: number;
@@ -34,16 +34,21 @@ interface Props {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
   const bookInfo = getBookBySlug(params.book);
-  if (!bookInfo) return { title: 'Chapter not found' };
+  if (!bookInfo || !/^\d+$/.test(params.chapter)) return { title: 'Chapter not found' };
   const chapter = Number(params.chapter);
   const requested = queryValue((await props.searchParams).translations).split(',')[0];
   const edition = getTranslation(requested) ? requested : defaultEdition(bookInfo);
-  const title = `${bookInfo.name} ${params.chapter}`;
+  const label = editionChapters(edition, bookInfo.id).find(c => c.chapter === chapter)?.label ?? params.chapter;
+  const title = `${bookInfo.name} ${label}`;
+  const name = getTranslation(edition)?.name ?? edition;
+  const opening = (getDb().prepare('SELECT text FROM verses WHERE translation = ? AND book = ? AND chapter = ? ORDER BY COALESCE(position, verse), verse LIMIT 3')
+    .all(edition, bookInfo.id, chapter) as { text: string }[]).map(v => v.text).join(' ');
   return pageMetadata({
-    title,
-    description: `Read ${title} in the available editions.`,
+    title: edition === 'KJV' ? `${title} KJV — Hebrew & Greek with Strong's` : `${title} — ${name}`,
+    description: snippet(opening ? `${title} (${edition}): ${opening}` : `Read ${title} in the ${name}.`),
     // Other editions are canonical with their one edition; side-by-side views point to the first edition
     path: chapterPath(bookInfo, chapter, edition),
+    image: false,
   });
 }
 

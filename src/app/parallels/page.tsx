@@ -1,6 +1,14 @@
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 import Link from 'next/link';
 import { getDb, isDatabaseAvailable } from '@/lib/db';
 import { getBookById } from '@/lib/bible-books';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Parallel Passages in the Gospels',
+  description: 'Synoptic Gospel parallels and thematically linked passages read side by side, showing how Matthew, Mark, Luke and John tell the same events.',
+  path: '/parallels',
+});
 
 const PARALLEL_PASSAGES: { label: string; refs: [number, number, number, number][] }[] = [
   { label: 'Birth of Jesus', refs: [[40,1,18,25],[42,2,1,20]] },

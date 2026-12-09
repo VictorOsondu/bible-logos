@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 import Link from 'next/link';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Biblical Timeline — Books by Era',
+  description: 'The books of the Bible arranged by historical era, with approximate dates of writing and of the events they describe.',
+  path: '/timeline',
+});
 
 interface TimelineEra {
   era: string;
