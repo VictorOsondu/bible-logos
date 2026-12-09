@@ -105,6 +105,18 @@ describe('structured data', () => {
   });
 });
 
+describe('llms.txt', () => {
+  it('describes the public pages with absolute links', async () => {
+    await loadSite('https://example.org');
+    const { GET } = await import('@/app/llms.txt/route');
+    const text = await GET().text();
+    expect(text).toMatch(/^# Bible Logos\n\n> /);
+    expect(text).toContain('(https://example.org/about)');
+    expect(text).toContain('https://example.org/reader/john/3/16');
+    expect(text).not.toContain('/bookmarks');
+  });
+});
+
 describe('snippet', () => {
   it('cuts long text at a word boundary', async () => {
     const { snippet } = await loadSite().then(m => m.site);

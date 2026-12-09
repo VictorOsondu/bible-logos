@@ -11,7 +11,7 @@ import { THEME_STUDIES, hasStudyContent } from './theme-studies';
 type Entries = MetadataRoute.Sitemap;
 
 // Personal and query-driven pages are kept out of the index (see robots.ts).
-const UNLISTED = new Set(['/search', '/compare', '/bookmarks', '/study-notes']);
+export const UNLISTED = new Set(['/search', '/compare', '/bookmarks', '/study-notes']);
 
 const pages = (): Entries => [
   { url: absoluteUrl('/'), priority: 1 },
