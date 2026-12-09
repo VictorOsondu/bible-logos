@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { REFERENCE_SECTION } from '@/lib/navigation';
 
-export const metadata: Metadata = { title: 'Reference — Bible Logos' };
+export const metadata: Metadata = { title: 'Reference' };
 
 export default function ReferencePage() {
   return (

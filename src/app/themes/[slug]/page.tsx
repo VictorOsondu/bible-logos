@@ -12,7 +12,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const study = getThemeStudy((await params).slug);
-  return { title: study ? `${study.title} — Themes · Bible Logos` : 'Study not found' };
+  return { title: study ? `${study.title} — Themes` : 'Study not found' };
 }
 
 export default async function ThemeStudyPage({ params }: { params: Promise<{ slug: string }> }) {

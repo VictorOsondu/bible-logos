@@ -8,19 +8,30 @@ import Footer from '@/components/Footer';
 import ReadingProgress from '@/components/ReadingProgress';
 import SearchModal from '@/components/SearchModal';
 import { preferencesScript } from '@/lib/preferences';
+import { SITE_NAME, SITE_URL, isIndexable } from '@/lib/site';
 
 const ui = Inter({ subsets: ['latin', 'greek'], variable: '--font-ui', display: 'swap' });
 const reading = Literata({ subsets: ['latin', 'greek'], variable: '--font-reading', display: 'swap', style: ['normal', 'italic'] });
 
+const description = "Read openly licensed Bible editions and explore ancient writings with every KJV word linked to its Hebrew or Greek original, Strong's concordance and cross-references.";
+
 export const metadata: Metadata = {
-  title: 'Bible Logos — Personal Bible Study & Research',
-  description: "Read openly licensed Bible editions and explore ancient writings with every KJV word linked to its Hebrew or Greek original, Strong's concordance and cross-references.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: `${SITE_NAME} — Personal Bible Study & Research`, template: `%s — ${SITE_NAME}` },
+  description,
+  applicationName: SITE_NAME,
   keywords: ['Bible', 'study', "Strong's concordance", 'cross-references', 'KJV', 'BSB', 'WEB', 'LSV', 'Hebrew', 'Greek'],
   openGraph: {
-    title: 'Bible Logos — Personal Bible Study & Research',
-    description: "Personal Bible study with Strong's concordance, cross-references and translation comparison.",
+    title: `${SITE_NAME} — Personal Bible Study & Research`,
+    description,
+    siteName: SITE_NAME,
+    locale: 'en_GB',
     type: 'website',
   },
+  twitter: { card: 'summary_large_image' },
+  robots: isIndexable
+    ? { index: true, follow: true, googleBot: { index: true, follow: true, 'max-snippet': -1, 'max-image-preview': 'large' } }
+    : { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

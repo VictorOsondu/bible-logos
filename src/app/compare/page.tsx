@@ -4,8 +4,12 @@ import { byTranslationOrder, getTranslation } from '@/lib/translations';
 import { getDb } from '@/lib/db';
 import { getBookById, BIBLE_BOOKS } from '@/lib/bible-books';
 import Link from 'next/link';
+import type { Metadata } from 'next';
+import { NOINDEX } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = { title: 'Compare translations', robots: NOINDEX };
 
 interface Props {
   searchParams: Promise<QueryParams>;

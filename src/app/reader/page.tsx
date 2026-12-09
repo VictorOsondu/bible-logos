@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import BookPicker from '@/components/BookPicker';
 import { getBookBySlug } from '@/lib/bible-books';
 
-export const metadata: Metadata = { title: 'Books of the Bible — Bible Logos' };
+export const metadata: Metadata = { title: 'Books of the Bible' };
 
 export default async function BooksPage(props: { searchParams: Promise<QueryParams> }) {
   const { book, translations } = await props.searchParams;

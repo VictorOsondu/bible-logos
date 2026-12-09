@@ -5,7 +5,7 @@ import { getDb } from '@/lib/db';
 import { getTranslation } from '@/lib/translations';
 import CollectionToggle from '@/components/CollectionToggle';
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Explore writings — Bible Logos' };
+export const metadata = { title: 'Explore writings' };
 export default function LibraryPage() {
   const available = getDb().prepare('SELECT DISTINCT book, translation FROM verses WHERE book > 66').all() as { book: number; translation: string }[];
   return <main className="flex-1 px-4 py-8 lg:px-8 max-w-5xl space-y-8">

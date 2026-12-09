@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
+import { NOINDEX, pageMetadata } from '@/lib/site';
 import { getDb, isDatabaseAvailable } from '@/lib/db';
 import { searchStrongs } from '@/lib/strongs';
 
@@ -8,6 +10,19 @@ const PAGE_SIZE = 60;
 
 interface Props {
   searchParams: Promise<{ q?: string; language?: string; page?: string }>;
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { q, language, page } = await props.searchParams;
+  return {
+    ...pageMetadata({
+      title: "Strong's Concordance — Hebrew & Greek Lexicon",
+      description: "Search every Strong's Hebrew and Greek entry by number, original word, transliteration or English meaning, with every KJV occurrence.",
+      path: '/concordance',
+    }),
+    // Searches and filtered lists are reachable from the index page; only that page is indexed
+    ...(q || language || page ? { robots: NOINDEX } : {}),
+  };
 }
 
 export default async function ConcordancePage(props: Props) {

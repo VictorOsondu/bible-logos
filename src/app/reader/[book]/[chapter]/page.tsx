@@ -16,6 +16,7 @@ import { byTranslationOrder, getTranslation } from '@/lib/translations';
 import ReadingTracker from '@/components/ReadingTracker';
 
 import type { Metadata } from 'next';
+import { chapterPath, defaultEdition, pageMetadata } from '@/lib/site';
 
 interface Verse {
   book: number;
@@ -33,11 +34,17 @@ interface Props {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
   const bookInfo = getBookBySlug(params.book);
-  const title = bookInfo ? `${bookInfo.name} ${params.chapter} — Bible Logos` : 'Bible Logos';
-  return {
+  if (!bookInfo) return { title: 'Chapter not found' };
+  const chapter = Number(params.chapter);
+  const requested = queryValue((await props.searchParams).translations).split(',')[0];
+  const edition = getTranslation(requested) ? requested : defaultEdition(bookInfo);
+  const title = `${bookInfo.name} ${params.chapter}`;
+  return pageMetadata({
     title,
-    description: bookInfo ? `Read ${bookInfo.name} ${params.chapter} in the available editions.` : undefined,
-  };
+    description: `Read ${title} in the available editions.`,
+    // Other editions are canonical with their one edition; side-by-side views point to the first edition
+    path: chapterPath(bookInfo, chapter, edition),
+  });
 }
 
 export default async function ReaderPage(props: Props) {
