@@ -1,6 +1,17 @@
 # SEO / GEO / AEO plan
 
-Audit date: 2026-12-08. Prerequisite: a public production domain (none is configured; README frames the app as personal/local). Everything below assumes `NEXT_PUBLIC_SITE_URL` is set.
+**Status (2026-12-09):** phases 1–7 are implemented on branch `feat/seo-geo-aeo`. Indexing switches on when `SITE_URL` is set at build time. The launch checklist below is what remains.
+
+## Launch checklist
+1. Build with `SITE_URL=https://<domain>` and serve over HTTPS (set HSTS at the proxy).
+2. Check `https://<domain>/robots.txt` lists seven sitemaps and does not say `Disallow: /`.
+3. Verify the domain in Google Search Console and Bing Webmaster Tools; submit every sitemap from robots.txt. To roll verse pages out in waves, remove `verses-ot` from `src/lib/sitemap.ts` at first.
+4. Spot-check with the Rich Results Test and validator.schema.org: `/reader/john/3/16`, `/word/G26`, `/themes/redemption`, `/about`.
+5. Share a chapter, word and theme link to check the social cards.
+6. Watch indexed pages, `/word/*` and verse impressions, and AI referrers (chatgpt.com, perplexity.ai, claude.ai) in server logs.
+7. Known data issue: the CPDV and Wycliffe number the Psalms as the Vulgate does; verse pages leave the CPDV out of the Psalms for that reason.
+
+Audit date: 2026-12-08. Prerequisite: a public production domain (none is configured; README frames the app as personal/local). Everything below assumes `SITE_URL` is set.
 
 ## Audit findings
 
@@ -26,7 +37,7 @@ Audit date: 2026-12-08. Prerequisite: a public production domain (none is config
 ## Plan (priority order)
 
 ### Phase 1 — Technical foundations (1 day)
-1. `src/lib/site.ts`: `SITE_URL` from `NEXT_PUBLIC_SITE_URL`; set `metadataBase`, `title.template: '%s — Bible Logos'`, default `alternates.canonical: './'`, `openGraph.siteName/locale`, `twitter.card`.
+1. `src/lib/site.ts`: `SITE_URL` from `SITE_URL`; set `metadataBase`, `title.template: '%s — Bible Logos'`, default `alternates.canonical: './'`, `openGraph.siteName/locale`, `twitter.card`.
 2. `src/app/robots.ts`: allow all; disallow `/api/`, `/search`, `/compare`, `/bookmarks`, `/study-notes`; reference sitemap. Explicitly allow AI crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended) unless a policy decision says otherwise.
 3. `src/app/sitemap.ts` using `generateSitemaps` (split: static pages, chapters per edition default only, Strong's H, Strong's G, themes, library). Check Next 16 docs in `node_modules/next/dist/docs/` for current sitemap API.
 4. Canonicals: reader chapter → `/reader/{book}/{chapter}` (drop query unless non-default edition, then keep `?translations=X` single value); word → `/word/{id}` page 1; paginated pages `?page=n` self-canonical.
@@ -74,6 +85,6 @@ Shared `<JsonLd>` server component (escape `<` in output).
 - Track: indexed pages, impressions on `/word/*`, AI referrals (chatgpt.com, perplexity.ai) in server logs (no client tracking, consistent with privacy stance).
 
 ## Decisions
-- Domain: not in production yet. Build everything behind `NEXT_PUBLIC_SITE_URL`; when unset, serve `noindex` + `Disallow: /` so previews/staging never get indexed.
+- Domain: not in production yet. Build everything behind `SITE_URL`; when unset, serve `noindex` + `Disallow: /` so previews/staging never get indexed.
 - AI crawlers (recommended): allow all, training included. Texts are public domain/open; being in training data and AI retrieval is the GEO goal. Optional carve-out: disallow training bots (GPTBot, ClaudeBot, Google-Extended, CCBot) on `/themes/` only if CC BY-NC terms matter; keep retrieval bots (OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot) allowed everywhere.
 - Verse pages (recommended): yes, but in a second wave after chapters/words are indexed. Route `/reader/{book}/{chapter}/{verse}`, KJV word-by-word Strong's breakdown + cross-refs + other editions' renderings, so the page has its own content. Add to sitemap in batches (NT first).

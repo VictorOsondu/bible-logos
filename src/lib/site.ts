@@ -1,5 +1,5 @@
-// The public address of the site. Search engines only index it when SITE_URL is set (at build time,
-// since static pages are rendered then): previews and local copies stay out of search results.
+// The public address of the site. Search engines only index it when SITE_URL is set at build time
+// (next.config.js fixes it then): previews and local copies stay out of search results.
 import type { Metadata } from 'next';
 import type { BookInfo } from './bible-books';
 import type { LibraryBook } from './text-library';
