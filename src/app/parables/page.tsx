@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
-import { pageMetadata } from '@/lib/site';
+import { absoluteUrl, pageMetadata } from '@/lib/site';
+import JsonLd from '@/components/JsonLd';
+import { itemList } from '@/lib/structured-data';
 import Link from 'next/link';
 
 export const metadata: Metadata = pageMetadata({
@@ -54,6 +56,12 @@ export default function ParablesPage() {
   return (
     <>
       <main className="flex-1 p-4 lg:p-8 max-w-5xl">
+        <JsonLd data={itemList('Parables of Jesus', '/parables', PARABLES.map(p => ({
+          '@type': 'CreativeWork',
+          name: `Parable of ${p.name.replace(/^The /, 'the ')}`,
+          description: p.description,
+          url: absoluteUrl(p.link),
+        })))} />
         <div className="mb-8">
           <h1 className="text-3xl font-semibold font-serif text-parchment-50 mb-2">Parables of Jesus</h1>
           <p className="text-parchment-400">

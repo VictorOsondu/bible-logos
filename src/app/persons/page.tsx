@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import Persons from '@/components/Persons';
+import JsonLd from '@/components/JsonLd';
+import { PERSONS } from '@/lib/persons';
 import { pageMetadata } from '@/lib/site';
+import { itemList } from '@/lib/structured-data';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Key People of the Bible — Names, Meanings & Verses',
@@ -9,5 +12,15 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function PersonsPage() {
-  return <Persons />;
+  return (
+    <>
+      <JsonLd data={itemList('Key people of the Bible', '/persons', PERSONS.map(p => ({
+        '@type': 'Person',
+        name: p.name,
+        ...(p.hebrew || p.greek ? { alternateName: p.hebrew ?? p.greek } : {}),
+        description: `${p.category}. Name meaning: ${p.meaning}. ${p.description}`,
+      })))} />
+      <Persons />
+    </>
+  );
 }

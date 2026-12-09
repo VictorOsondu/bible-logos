@@ -46,6 +46,8 @@ export const THEME_STUDIES: ThemeStudy[] = studies;
 export const MAIN_THEMES = THEME_STUDIES.filter(study => study.parentSlug === null);
 export const getSubThemes = (slug: string) => THEME_STUDIES.filter(study => study.parentSlug === slug);
 export const THEME_LICENCE_URL = 'https://creativecommons.org/licenses/by-nc/4.0/';
+/** Studies still awaiting their content are not offered to search engines. */
+export const hasStudyContent = (study: ThemeStudy) => study.sections.length > 0;
 export const getThemeStudy = (slug: string) => THEME_STUDIES.find(study => study.slug === slug);
 export const passageHref = (passage: { book: string; chapter: number; verse: number; translation?: string }) =>
   `/reader/${passage.book}/${passage.chapter}${passage.translation ? `?translations=${encodeURIComponent(passage.translation)}` : ''}#v${passage.verse}`;

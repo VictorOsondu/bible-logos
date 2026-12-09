@@ -7,6 +7,8 @@ import WordRelationships from '@/components/WordRelationships';
 import { getKjvRenderings, getOccurrences } from '@/lib/strongs';
 import type { Metadata } from 'next';
 import { pageMetadata, snippet } from '@/lib/site';
+import JsonLd from '@/components/JsonLd';
+import { breadcrumbs, wordData } from '@/lib/structured-data';
 
 interface StrongsEntry {
   id: string;
@@ -73,6 +75,7 @@ export default async function WordPage(props: Props) {
   return (
     <>
       <main className="flex-1 p-4 lg:p-8 max-w-5xl">
+        <JsonLd data={[wordData(entry), breadcrumbs([['Concordance', '/concordance'], [`${entry.id} ${entry.transliteration}`, page > 1 ? `/word/${entry.id}?page=${page}` : `/word/${entry.id}`]])]} />
 
         {/* Main Entry */}
         <div className="bg-parchment-900/70 rounded-2xl p-8 mb-8 text-center">

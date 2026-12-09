@@ -68,3 +68,46 @@ describe('sitemaps', () => {
     expect(sitemap.SITEMAPS.greek().length).toBeGreaterThan(5000);
   });
 });
+
+describe('structured data', () => {
+  it('numbers breadcrumbs from the home page', async () => {
+    await loadSite('https://example.org');
+    const { breadcrumbs } = await import('@/lib/structured-data');
+    expect(breadcrumbs([['Concordance', '/concordance'], ['G26', '/word/G26']])).toMatchObject({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { position: 1, name: 'Home', item: 'https://example.org/' },
+        { position: 2, name: 'Concordance', item: 'https://example.org/concordance' },
+        { position: 3, name: 'G26', item: 'https://example.org/word/G26' },
+      ],
+    });
+  });
+
+  it('describes a Strong\'s entry as a defined term', async () => {
+    await loadSite('https://example.org');
+    const { wordData } = await import('@/lib/structured-data');
+    expect(wordData({ id: 'G26', original: 'ἀγάπη', transliteration: 'agápē', definition: 'love', language: 'greek', kjv_usage: 'charity, love' })).toMatchObject({
+      '@type': 'DefinedTerm', termCode: 'G26', name: 'ἀγάπη', inLanguage: 'grc', url: 'https://example.org/word/G26',
+      inDefinedTermSet: { '@type': 'DefinedTermSet' },
+    });
+  });
+
+  it('cannot be broken out of its script element', async () => {
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { createElement } = await import('react');
+    const JsonLd = (await import('@/components/JsonLd')).default;
+    const html = renderToStaticMarkup(createElement(JsonLd, { data: { name: '</script><script>alert(1)</script>' } }));
+    expect(html.match(/<\/script>/g)).toHaveLength(1);
+    expect(html).toContain('\\u003c/script>');
+  });
+});
+
+describe('snippet', () => {
+  it('cuts long text at a word boundary', async () => {
+    const { snippet } = await loadSite().then(m => m.site);
+    expect(snippet('short text')).toBe('short text');
+    const cut = snippet('word '.repeat(60));
+    expect(cut.length).toBeLessThanOrEqual(159);
+    expect(cut.endsWith('word…')).toBe(true);
+  });
+});

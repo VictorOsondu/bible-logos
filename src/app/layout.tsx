@@ -9,6 +9,8 @@ import ReadingProgress from '@/components/ReadingProgress';
 import SearchModal from '@/components/SearchModal';
 import { preferencesScript } from '@/lib/preferences';
 import { SITE_NAME, SITE_URL, isIndexable } from '@/lib/site';
+import JsonLd from '@/components/JsonLd';
+import { siteGraph } from '@/lib/structured-data';
 
 const ui = Inter({ subsets: ['latin', 'greek'], variable: '--font-ui', display: 'swap' });
 const reading = Literata({ subsets: ['latin', 'greek'], variable: '--font-reading', display: 'swap', style: ['normal', 'italic'] });
@@ -54,6 +56,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: preferencesScript }} />
       </head>
       <body className="min-h-screen bg-parchment-950 text-parchment-100">
+        <JsonLd data={siteGraph(description)} />
         <ReadingProgress />
         <div className="lg:flex">
           <Sidebar />

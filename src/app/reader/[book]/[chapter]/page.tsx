@@ -17,6 +17,8 @@ import ReadingTracker from '@/components/ReadingTracker';
 
 import type { Metadata } from 'next';
 import { chapterPath, defaultEdition, pageMetadata, snippet } from '@/lib/site';
+import JsonLd from '@/components/JsonLd';
+import { breadcrumbs, chapterData } from '@/lib/structured-data';
 
 interface Verse {
   book: number;
@@ -135,6 +137,10 @@ export default async function ReaderPage(props: Props) {
 
   return (
     <main className="flex-1 px-4 py-6 lg:px-8 lg:py-10 max-w-6xl">
+      {primary && !!editions[0]?.passages.length && <JsonLd data={[
+        chapterData({ book: bookInfo, label: chapterLabel, edition: primary, path: chapterPath(bookInfo, chapter, primary), text: snippet(editions[0].passages.slice(0, 3).map(p => p.text).join(' '), 300) }),
+        breadcrumbs([['Books', '/reader'], [`${bookInfo.name} ${chapterLabel}`, chapterPath(bookInfo, chapter, primary)]]),
+      ]} />}
       {!!editions[0]?.passages.length && <ReadingTracker book={bookInfo.id} chapter={chapter} translation={primary} chapterLabel={chapterLabel} />}
 
       <header className="max-w-2xl mx-auto text-center mb-8">

@@ -6,7 +6,7 @@ import { editionChapters } from './edition-data';
 import { NAV_SECTIONS } from './navigation';
 import { absoluteUrl, chapterPath, defaultEdition } from './site';
 import { LIBRARY_BOOKS } from './text-library';
-import { THEME_STUDIES } from './theme-studies';
+import { THEME_STUDIES, hasStudyContent } from './theme-studies';
 
 type Entries = MetadataRoute.Sitemap;
 
@@ -18,7 +18,7 @@ const pages = (): Entries => [
   ...['/about', '/reference', ...NAV_SECTIONS.flatMap(s => s.links.map(l => l.href))]
     .filter(href => !UNLISTED.has(href))
     .map(href => ({ url: absoluteUrl(href), priority: 0.8 })),
-  ...THEME_STUDIES.map(study => ({ url: absoluteUrl(`/themes/${study.slug}`), priority: 0.7 })),
+  ...THEME_STUDIES.filter(hasStudyContent).map(study => ({ url: absoluteUrl(`/themes/${study.slug}`), priority: 0.7 })),
 ];
 
 const chapters = (books: typeof BIBLE_BOOKS | typeof LIBRARY_BOOKS): Entries =>
