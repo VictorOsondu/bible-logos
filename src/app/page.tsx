@@ -3,6 +3,18 @@ import { getDb, isDatabaseAvailable } from '@/lib/db';
 import { getBookById } from '@/lib/bible-books';
 import { NAV_SECTIONS } from '@/lib/navigation';
 import ContinueReading from '@/components/ContinueReading';
+import type { Metadata } from 'next';
+import { SITE_NAME, pageMetadata } from '@/lib/site';
+
+const homeTitle = `${SITE_NAME} — KJV with Strong's Hebrew & Greek, Free Bible Study`;
+export const metadata: Metadata = {
+  ...pageMetadata({
+    title: homeTitle,
+    description: "Free, private Bible study: read the KJV with every word linked to its Hebrew or Greek original, Strong's concordance, cross-references, 20+ open translations and guided theme studies.",
+    path: '/',
+  }),
+  title: { absolute: homeTitle },
+};
 
 // The verse of the day changes daily; rebuild the page at most once an hour.
 export const revalidate = 3600;
@@ -48,6 +60,13 @@ export default function Home() {
 
   return (
     <main className="flex-1 px-4 py-8 lg:px-8 lg:py-14 max-w-4xl">
+      <header className="text-center mb-8">
+        <h1 className="font-serif text-3xl font-semibold text-parchment-50">Bible Logos</h1>
+        <p className="mt-2 text-parchment-400 max-w-xl mx-auto">
+          Read the King James Version with every word linked to its Hebrew or Greek original, alongside openly licensed
+          translations, Strong&apos;s concordance and cross-references.
+        </p>
+      </header>
       <ContinueReading />
 
       {votd && (

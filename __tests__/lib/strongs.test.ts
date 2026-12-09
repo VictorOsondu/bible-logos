@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import Database from 'better-sqlite3';
 import { createTestDb, seedTestDb } from '../helpers/test-db';
-import { coreRendering, escapeLike, getChapterTokens, getKjvRenderings, getOccurrences, plainText, primaryStrongs, searchStrongs } from '../../src/lib/strongs';
+import { coreRendering, escapeLike, getChapterTokens, getKjvRenderings, getOccurrences, leadingSense, plainText, primaryStrongs, searchStrongs } from '../../src/lib/strongs';
 
 describe('primaryStrongs', () => {
   it('prefers the content word over the Hebrew object marker or Greek article', () => {
@@ -104,5 +104,16 @@ describe('Strong\'s queries', () => {
     expect(tokens[1][1]).toEqual({ t: 'God', s: ['H430'] });
     expect(getChapterTokens(db, 1, 1, 'HTL')[1][0]).toEqual({ t: 'bereShit', s: ['H7225'] });
     expect(getChapterTokens(db, 1, 1, 'ASV')).toEqual({});
+  });
+});
+
+describe('leadingSense', () => {
+  it('leads with the primary sense kept in the derivation', () => {
+    expect(leadingSense('figuratively, a magistrate; by Hebraism, very', 'of uncertain affinity; a deity, especially the supreme Divinity;'))
+      .toBe('a deity, especially the supreme Divinity; figuratively, a magistrate; by Hebraism, very');
+  });
+  it('leaves ordinary definitions alone', () => {
+    expect(leadingSense('love, i.e. affection', 'from G25')).toBe('love, i.e. affection');
+    expect(leadingSense('figuratively, sad', 'probably from the same as H98;')).toBe('figuratively, sad');
   });
 });

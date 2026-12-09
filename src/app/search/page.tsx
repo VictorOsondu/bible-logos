@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
+import { NOINDEX } from '@/lib/site';
 import { queryValue, boundedInteger, type QueryParams } from '@/lib/query-params';
 import { toFtsQuery, normalizeSearchText } from '@/lib/search';
 import { getBookById } from '@/lib/bible-books';
@@ -7,6 +9,8 @@ import { getAvailableTranslations, getDb } from '@/lib/db';
 import { getTranslation } from '@/lib/translations';
 import LibrarySearchForm from '@/components/LibrarySearchForm';
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = { title: 'Search', robots: NOINDEX };
 
 interface VerseResult { book: number; chapter: number; verse: number; text: string; translation: string; native_label: string | null; chapter_label: string | null }
 export default async function SearchPage({ searchParams }: { searchParams: Promise<QueryParams> }) {

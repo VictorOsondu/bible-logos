@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 import Link from 'next/link';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Biblical Covenants — Noahic to New Covenant',
+  description: "God's covenants through Scripture, from creation and Noah to Abraham, Moses, David and the New Covenant in Christ, with key verses for each.",
+  path: '/covenants',
+});
 
 interface Covenant {
   name: string;
@@ -113,8 +121,8 @@ export default function CovenantsPage() {
                 <div className="bg-parchment-900/70 rounded-2xl p-5 hover:bg-parchment-900 transition-all">
                   <div className="flex flex-wrap items-center gap-2 mb-2">
                     <h2 className="text-lg font-semibold text-gold-400 font-serif">{c.name}</h2>
-                    {c.hebrew && <span className="text-sm text-parchment-500 font-serif" dir="rtl">{c.hebrew}</span>}
-                    {c.greek && <span className="text-sm text-parchment-500 font-serif">{c.greek}</span>}
+                    {c.hebrew && <span className="text-sm text-parchment-500 font-serif" lang="he" dir="rtl">{c.hebrew}</span>}
+                    {c.greek && <span className="text-sm text-parchment-500 font-serif" lang="grc">{c.greek}</span>}
                   </div>
 
                   <p className="text-sm text-parchment-300 mb-3">{c.description}</p>

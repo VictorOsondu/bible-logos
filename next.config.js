@@ -29,6 +29,8 @@ const securityHeaders = [
 const nextConfig = {
   output: 'standalone',
   poweredByHeader: false,
+  // Fixed at build time, so pages rendered on request agree with those rendered during the build
+  env: { SITE_URL: process.env.SITE_URL ?? '' },
   // Native module: load it from node_modules at runtime rather than bundling it
   serverExternalPackages: ['better-sqlite3'],
   async headers() {

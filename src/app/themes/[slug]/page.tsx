@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
+import { NOINDEX, pageMetadata, snippet } from '@/lib/site';
+import JsonLd from '@/components/JsonLd';
+import { articleData, breadcrumbs } from '@/lib/structured-data';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getSubThemes, getThemeStudy, passageHref, THEME_STUDIES } from '@/lib/theme-studies';
+import { getSubThemes, getThemeStudy, passageHref, THEME_LICENCE_URL, THEME_STUDIES, hasStudyContent } from '@/lib/theme-studies';
 import ThemeLicence from '@/components/ThemeLicence';
 import ThemeReflection from '@/components/ThemeReflection';
 import LivingLetterChart from '@/components/LivingLetterChart';
@@ -12,7 +15,11 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const study = getThemeStudy((await params).slug);
-  return { title: study ? `${study.title} — Themes · Bible Logos` : 'Study not found' };
+  if (!study) return { title: 'Study not found' };
+  return {
+    ...pageMetadata({ title: `${study.title} — Bible Theme Study`, description: snippet(study.overview), path: `/themes/${study.slug}`, type: 'article', image: false }),
+    ...(hasStudyContent(study) ? {} : { robots: NOINDEX }),
+  };
 }
 
 export default async function ThemeStudyPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -20,11 +27,15 @@ export default async function ThemeStudyPage({ params }: { params: Promise<{ slu
   if (!study) notFound();
   const parent = study.parentSlug ? getThemeStudy(study.parentSlug) : undefined;
   const children = getSubThemes(study.slug);
-  const hasContent = study.sections.length > 0;
+  const hasContent = hasStudyContent(study);
   const letterGroups = study.sections.flatMap(section => section.letterGroups ?? []);
   const heading = 'font-serif text-2xl text-parchment-100 mb-4';
   return (
     <main className="flex-1 px-4 py-8 lg:px-8 lg:py-12 max-w-3xl">
+      {hasContent && <JsonLd data={[
+        articleData({ title: study.title, description: study.overview, path: `/themes/${study.slug}`, licence: THEME_LICENCE_URL, sources: (study.sources ?? []).map(s => s.citation) }),
+        breadcrumbs([['Themes', '/themes'], ...(parent ? [[parent.title, `/themes/${parent.slug}`] as [string, string]] : []), [study.title, `/themes/${study.slug}`]]),
+      ]} />}
       <nav aria-label="Theme breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-gold-400">
         <Link href="/themes" className="hover:underline">← All themes</Link>
         {parent && <><span aria-hidden="true">/</span><Link href={`/themes/${parent.slug}`} className="hover:underline">{parent.title}</Link></>}

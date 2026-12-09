@@ -1,10 +1,15 @@
 import { getEditionCatalogue } from '@/lib/edition-data';
 import { queryValue, type QueryParams } from '@/lib/query-params';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 import BookPicker from '@/components/BookPicker';
 import { getBookBySlug } from '@/lib/bible-books';
 
-export const metadata: Metadata = { title: 'Books of the Bible — Bible Logos' };
+export const metadata: Metadata = pageMetadata({
+  title: 'Books of the Bible',
+  description: "All 66 books of the Bible to read online in the KJV with Strong's numbers and in many other openly licensed translations.",
+  path: '/reader',
+});
 
 export default async function BooksPage(props: { searchParams: Promise<QueryParams> }) {
   const { book, translations } = await props.searchParams;

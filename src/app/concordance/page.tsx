@@ -1,4 +1,7 @@
 import Link from 'next/link';
+import { scriptLang } from '@/lib/lang';
+import type { Metadata } from 'next';
+import { NOINDEX, pageMetadata } from '@/lib/site';
 import { getDb, isDatabaseAvailable } from '@/lib/db';
 import { searchStrongs } from '@/lib/strongs';
 
@@ -8,6 +11,19 @@ const PAGE_SIZE = 60;
 
 interface Props {
   searchParams: Promise<{ q?: string; language?: string; page?: string }>;
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { q, language, page } = await props.searchParams;
+  return {
+    ...pageMetadata({
+      title: "Strong's Concordance — Hebrew & Greek Lexicon",
+      description: "Search every Strong's Hebrew and Greek entry by number, original word, transliteration or English meaning, with every KJV occurrence.",
+      path: '/concordance',
+    }),
+    // Searches and filtered lists are reachable from the index page; only that page is indexed
+    ...(q || language || page ? { robots: NOINDEX } : {}),
+  };
 }
 
 export default async function ConcordancePage(props: Props) {
@@ -107,7 +123,7 @@ export default async function ConcordancePage(props: Props) {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-xs font-mono text-gold-500">{entry.id}</span>
-                      <span className="text-lg font-serif text-parchment-100">{entry.original}</span>
+                      <span className="text-lg font-serif text-parchment-100" {...scriptLang(entry.original)}>{entry.original}</span>
                     </div>
                     <p className="text-sm text-parchment-300 italic">{entry.transliteration}</p>
                     <p className="text-xs text-parchment-400 mt-1 line-clamp-2">{entry.definition}</p>

@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 export default function Footer() {
   return (
     <footer className="no-print px-4 py-8 text-center text-xs text-parchment-500">
@@ -7,9 +9,9 @@ export default function Footer() {
           BibleLens
         </a>{' '}
         by Nicola Spieser ·{' '}
-        <a href="https://github.com/VictorOsondu/bible-logos#data-sources" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-parchment-300">
-          data sources
-        </a>
+        <Link href="/about" className="underline underline-offset-2 hover:text-parchment-300">
+          about and data sources
+        </Link>
       </p>
       <p className="mt-1">
         A work in progress: not everything has been checked yet.{' '}

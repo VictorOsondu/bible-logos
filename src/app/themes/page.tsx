@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 import ThemeExplorer from '@/components/ThemeExplorer';
 import ThemeLicence from '@/components/ThemeLicence';
 
-export const metadata: Metadata = {
-  title: 'Themes — Guided Topic Studies · Bible Logos',
+export const metadata: Metadata = pageMetadata({
+  title: 'Themes — Guided Topic Studies',
   description: 'Explore core biblical topics through guided readings, original-language insights and reflection questions.',
-};
+  path: '/themes',
+});
 
 export default function ThemesPage() {
   return (

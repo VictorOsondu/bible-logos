@@ -1,9 +1,14 @@
 import Link from 'next/link';
+import { scriptLang } from '@/lib/lang';
 import { notFound } from 'next/navigation';
 import { getDb } from '@/lib/db';
 import { getBookById } from '@/lib/bible-books';
 import WordRelationships from '@/components/WordRelationships';
-import { getKjvRenderings, getOccurrences } from '@/lib/strongs';
+import { getKjvRenderings, getOccurrences, leadingSense } from '@/lib/strongs';
+import type { Metadata } from 'next';
+import { pageMetadata, snippet } from '@/lib/site';
+import JsonLd from '@/components/JsonLd';
+import { breadcrumbs, wordData } from '@/lib/structured-data';
 
 interface StrongsEntry {
   id: string;
@@ -23,6 +28,22 @@ interface Props {
   searchParams: Promise<{ page?: string }>;
 }
 
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { strongs } = await props.params;
+  const { page } = await props.searchParams;
+  const entry = getDb().prepare('SELECT * FROM strongs WHERE id = ?').get(strongs) as StrongsEntry | undefined;
+  if (!entry) return { title: 'Word not found' };
+  const language = entry.language === 'hebrew' ? 'Hebrew' : 'Greek';
+  const n = Math.max(parseInt(page || '1') || 1, 1);
+  return pageMetadata({
+    title: `${entry.id} ${entry.original} (${entry.transliteration}) — ${language} Meaning${n > 1 ? `, page ${n}` : ''}`,
+    description: snippet(`${entry.transliteration} (${entry.original}), Strong's ${entry.id}: ${leadingSense(entry.definition, entry.derivation)}${entry.kjv_usage ? `. KJV: ${entry.kjv_usage}` : ''}`),
+    // Later pages of occurrences are their own canonical, as each lists different verses
+    path: n > 1 ? `/word/${entry.id}?page=${n}` : `/word/${entry.id}`,
+    image: false,
+  });
+}
+
 export default async function WordPage(props: Props) {
   const params = await props.params;
   const searchParams = await props.searchParams;
@@ -39,6 +60,7 @@ export default async function WordPage(props: Props) {
   });
   const pages = Math.ceil(totalVerses / PAGE_SIZE);
   const renderings = getKjvRenderings(db, params.strongs, 12);
+  const language = entry.language === 'hebrew' ? 'Hebrew' : 'Greek';
 
   // Neighbouring entries for browsing
   const prefix = params.strongs[0];
@@ -54,10 +76,11 @@ export default async function WordPage(props: Props) {
   return (
     <>
       <main className="flex-1 p-4 lg:p-8 max-w-5xl">
+        <JsonLd data={[wordData({ ...entry, definition: leadingSense(entry.definition, entry.derivation) }), breadcrumbs([['Concordance', '/concordance'], [`${entry.id} ${entry.transliteration}`, page > 1 ? `/word/${entry.id}?page=${page}` : `/word/${entry.id}`]])]} />
 
         {/* Main Entry */}
         <div className="bg-parchment-900/70 rounded-2xl p-8 mb-8 text-center">
-          <div className="text-6xl mb-4 font-serif">{entry.original}</div>
+          <div className="text-6xl mb-4 font-serif" {...scriptLang(entry.original)}>{entry.original}</div>
           <h1 className="text-2xl font-bold text-gold-400 mb-1">{entry.transliteration}</h1>
           {entry.pronunciation && <p className="text-sm text-parchment-400 italic mb-1">{entry.pronunciation}</p>}
           <p className="text-sm text-parchment-500 mb-4">
@@ -72,9 +95,16 @@ export default async function WordPage(props: Props) {
           )}
         </div>
 
+        {/* A one-paragraph answer to "what does this word mean?", for readers and answer engines alike */}
+        <p className="mb-8 text-parchment-300 leading-relaxed max-w-3xl">
+          <strong className="text-parchment-100">{entry.transliteration}</strong> (<span {...scriptLang(entry.original)}>{entry.original}</span>, Strong&apos;s {entry.id}) is
+          a {language} word meaning “{leadingSense(entry.definition, entry.derivation).split(/;\s*/)[0].replace(/\.$/, '')}”.
+          {totalWords > 0 && <> In the King James Version it occurs {totalWords} {totalWords === 1 ? 'time' : 'times'} in {totalVerses} {totalVerses === 1 ? 'verse' : 'verses'}{renderings[0] && <>, most often translated “{renderings[0].word}”</>}.</>}
+        </p>
+
         {renderings.length > 0 && (
           <div className="mb-8">
-            <h2 className="text-xl font-semibold text-parchment-200 mb-4">Translated in the KJV as</h2>
+            <h2 className="text-xl font-semibold text-parchment-200 mb-4">How is {entry.transliteration} translated in the KJV?</h2>
             <div className="flex flex-wrap gap-2">
               {renderings.map(r => (
                 <span key={r.word} className="text-sm px-3 py-1 rounded-full bg-parchment-900/70 text-parchment-300">

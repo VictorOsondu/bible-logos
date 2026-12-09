@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 import Link from 'next/link';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Prayers of the Bible',
+  description: 'Notable prayers of Scripture — petitions, praises, confessions and intercessions from Abraham, Moses, Hannah, David, Daniel, Jesus and Paul, with references.',
+  path: '/prayers',
+});
 
 interface Prayer {
   title: string;

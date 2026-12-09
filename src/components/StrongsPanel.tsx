@@ -1,6 +1,7 @@
 'use client';
 
 import { useJson } from '@/lib/useJson';
+import { scriptLang } from '@/lib/lang';
 import LoadError from './LoadError';
 import Link from 'next/link';
 import { getBookById } from '@/lib/bible-books';
@@ -44,7 +45,7 @@ export default function StrongsPanel({ strongsId }: { strongsId: string }) {
     <div className="space-y-4">
       <Link href={`/word/${strongsId}`} className="block hover:opacity-80 transition-opacity">
         <div className="text-center p-4 bg-parchment-800 rounded-lg">
-          <div className="text-3xl mb-2 font-serif">{entry.original}</div>
+          <div className="text-3xl mb-2 font-serif" {...scriptLang(entry.original)}>{entry.original}</div>
           <div className="text-gold-400 font-semibold">{entry.transliteration}</div>
           {entry.pronunciation && <div className="text-xs text-parchment-400 italic">{entry.pronunciation}</div>}
           <div className="text-xs text-parchment-500 mt-1">

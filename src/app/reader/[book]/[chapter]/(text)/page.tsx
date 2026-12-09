@@ -16,6 +16,9 @@ import { byTranslationOrder, getTranslation } from '@/lib/translations';
 import ReadingTracker from '@/components/ReadingTracker';
 
 import type { Metadata } from 'next';
+import { chapterPath, defaultEdition, pageMetadata, snippet } from '@/lib/site';
+import JsonLd from '@/components/JsonLd';
+import { breadcrumbs, chapterData } from '@/lib/structured-data';
 
 interface Verse {
   book: number;
@@ -33,11 +36,22 @@ interface Props {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
   const bookInfo = getBookBySlug(params.book);
-  const title = bookInfo ? `${bookInfo.name} ${params.chapter} — Bible Logos` : 'Bible Logos';
-  return {
-    title,
-    description: bookInfo ? `Read ${bookInfo.name} ${params.chapter} in the available editions.` : undefined,
-  };
+  if (!bookInfo || !/^\d+$/.test(params.chapter)) return { title: 'Chapter not found' };
+  const chapter = Number(params.chapter);
+  const requested = queryValue((await props.searchParams).translations).split(',')[0];
+  const edition = getTranslation(requested) ? requested : defaultEdition(bookInfo);
+  const label = editionChapters(edition, bookInfo.id).find(c => c.chapter === chapter)?.label ?? params.chapter;
+  const title = `${bookInfo.name} ${label}`;
+  const name = getTranslation(edition)?.name ?? edition;
+  const opening = (getDb().prepare('SELECT text FROM verses WHERE translation = ? AND book = ? AND chapter = ? ORDER BY COALESCE(position, verse), verse LIMIT 3')
+    .all(edition, bookInfo.id, chapter) as { text: string }[]).map(v => v.text).join(' ');
+  return pageMetadata({
+    title: edition === 'KJV' ? `${title} KJV — Hebrew & Greek with Strong's` : `${title} — ${name}`,
+    description: snippet(opening ? `${title} (${edition}): ${opening}` : `Read ${title} in the ${name}.`),
+    // Other editions are canonical with their one edition; side-by-side views point to the first edition
+    path: chapterPath(bookInfo, chapter, edition),
+    image: false,
+  });
 }
 
 export default async function ReaderPage(props: Props) {
@@ -123,6 +137,10 @@ export default async function ReaderPage(props: Props) {
 
   return (
     <main className="flex-1 px-4 py-6 lg:px-8 lg:py-10 max-w-6xl">
+      {primary && !!editions[0]?.passages.length && <JsonLd data={[
+        chapterData({ book: bookInfo, label: chapterLabel, edition: primary, path: chapterPath(bookInfo, chapter, primary), text: snippet(editions[0].passages.slice(0, 3).map(p => p.text).join(' '), 300) }),
+        breadcrumbs([['Books', '/reader'], [`${bookInfo.name} ${chapterLabel}`, chapterPath(bookInfo, chapter, primary)]]),
+      ]} />}
       {!!editions[0]?.passages.length && <ReadingTracker book={bookInfo.id} chapter={chapter} translation={primary} chapterLabel={chapterLabel} />}
 
       <header className="max-w-2xl mx-auto text-center mb-8">

@@ -1,3 +1,11 @@
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
+export const metadata: Metadata = pageMetadata({
+  title: 'Places of the Bible — Biblical Geography',
+  description: 'Key places of the Bible, from Eden and Ur to Jerusalem, Galilee and Rome: where they were, what happened there and the verses that mention them.',
+  path: '/geography',
+});
+
 export default function GeographyPage() {
   const regions = [
     {

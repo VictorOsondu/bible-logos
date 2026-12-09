@@ -1,8 +1,13 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 import Link from 'next/link';
 import { REFERENCE_SECTION } from '@/lib/navigation';
 
-export const metadata: Metadata = { title: 'Reference — Bible Logos' };
+export const metadata: Metadata = pageMetadata({
+  title: 'Bible Reference Indexes',
+  description: 'Indexes of people, places, parables, miracles, prophecies, covenants, prayers and names of God, each linking to the verses.',
+  path: '/reference',
+});
 
 export default function ReferencePage() {
   return (

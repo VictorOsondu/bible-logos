@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 import Link from 'next/link';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Biblical Typology — Old Testament Types of Christ',
+  description: 'Old Testament types, people, events and institutions, and their New Testament fulfilment in Christ, with the verses that connect them.',
+  path: '/typology',
+});
 
 interface TypePair {
   type: string;

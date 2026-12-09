@@ -1,4 +1,13 @@
+import type { Metadata } from 'next';
+import { scriptLang } from '@/lib/lang';
+import { pageMetadata } from '@/lib/site';
 import Link from 'next/link';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Figures of Speech in the Bible',
+  description: 'Literary devices of the Bible such as metaphor, simile, hyperbole, chiasmus and parallelism, each defined and illustrated with biblical examples.',
+  path: '/figures',
+});
 
 interface FigureOfSpeech {
   name: string;
@@ -98,7 +107,7 @@ export default function FiguresPage() {
             <section key={fig.name} className="bg-parchment-900/70 rounded-xl p-6">
               <div className="flex items-start justify-between flex-wrap gap-2 mb-3">
                 <h2 className="text-xl font-bold text-gold-400 font-serif">{fig.name}</h2>
-                <span className="text-xs text-parchment-500 font-mono italic">{fig.greek}</span>
+                <span className="text-xs text-parchment-500 font-mono italic" {...scriptLang(fig.greek)}>{fig.greek}</span>
               </div>
               <p className="text-parchment-300 mb-4 text-sm leading-relaxed">{fig.definition}</p>
 

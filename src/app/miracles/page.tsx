@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 import Link from 'next/link';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Miracles of the Bible — Old & New Testament',
+  description: 'A catalogue of the miracles of the Bible across both Testaments, from creation and the Exodus to the miracles of Jesus and the apostles, with references.',
+  path: '/miracles',
+});
 
 interface Miracle {
   title: string;

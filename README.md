@@ -159,6 +159,7 @@ The image runs as a non-root user and contains only the standalone server, its s
 
 - **Security headers:** a Content Security Policy, `X-Frame-Options: DENY`, `nosniff`, a strict referrer policy and a permissions policy are set in `next.config.js`. Set HSTS wherever HTTPS is terminated. Scripts still need `'unsafe-inline'` for the data Next.js inlines into each page.
 - **Research API:** `/api/research` caches results for a day and is rate-limited (20 requests a minute per client, 120 overall). Limits are held in memory, so they apply per server process. Behind a proxy, make sure it sets `X-Forwarded-For`.
+- **Search engines:** set `SITE_URL` to the public address (for example `docker build --build-arg SITE_URL=https://example.org .`, or `SITE_URL=… npm run build`). It must be set at build time, as most pages are rendered then. Without it every page is marked `noindex` and `robots.txt` blocks all crawlers, so previews stay out of search results. With it the site serves canonical links, `robots.txt`, sitemaps under `/sitemap/<name>.xml`, social card images and `/llms.txt`. See [docs/seo-geo-aeo-plan.md](docs/seo-geo-aeo-plan.md) for what to do at launch.
 - **Telemetry:** set `NEXT_TELEMETRY_DISABLED=1` to stop Next.js sending anonymous usage data (the image and CI already do).
 
 </details>

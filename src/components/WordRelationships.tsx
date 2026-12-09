@@ -1,6 +1,7 @@
 'use client';
 
 import { useJson } from '@/lib/useJson';
+import { scriptLang } from '@/lib/lang';
 import LoadError from './LoadError';
 import Link from 'next/link';
 
@@ -85,7 +86,7 @@ export default function WordRelationships({ strongsId }: Props) {
                 href={`/word/${co.id}`}
                 className="flex items-center gap-3 p-3 rounded-lg bg-parchment-800 hover:bg-parchment-700 transition-colors group"
               >
-                <span className="text-lg font-serif text-gold-400">{co.original}</span>
+                <span className="text-lg font-serif text-gold-400" {...scriptLang(co.original)}>{co.original}</span>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm text-parchment-200 font-semibold truncate">
                     {co.transliteration} <span className="text-parchment-500 font-normal">({co.id})</span>

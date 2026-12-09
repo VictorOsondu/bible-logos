@@ -7,7 +7,9 @@ WORKDIR /app
 RUN apt-get update \
   && apt-get install -y --no-install-recommends python3 make g++ ca-certificates \
   && rm -rf /var/lib/apt/lists/*
-ENV NEXT_TELEMETRY_DISABLED=1
+# The public address, e.g. https://example.org: without it pages are marked noindex
+ARG SITE_URL
+ENV NEXT_TELEMETRY_DISABLED=1 SITE_URL=$SITE_URL
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
@@ -17,7 +19,9 @@ RUN --mount=type=cache,target=/app/data/sources npm run seed && npm run build
 # Run: only the standalone server, static assets and the database.
 FROM node:22-bookworm-slim AS runner
 WORKDIR /app
+ARG SITE_URL
 ENV NODE_ENV=production \
+  SITE_URL=$SITE_URL \
   NEXT_TELEMETRY_DISABLED=1 \
   PORT=3000 \
   HOSTNAME=0.0.0.0
